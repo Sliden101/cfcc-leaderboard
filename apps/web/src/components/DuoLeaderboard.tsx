@@ -270,6 +270,7 @@ export function DuoLeaderboard() {
   const [mainTab, setMainTab] = useState<MainTab>('overall')
   const [roundTab, setRoundTab] = useState<RoundTab>('rd1')
   const [searchTerm, setSearchTerm] = useState('')
+  const [selectedGroup, setSelectedGroup] = useState('')
 
   // Data mapping
   const roundDataMap = {
@@ -301,15 +302,31 @@ export function DuoLeaderboard() {
       .sort((a, b) => b.score - a.score)
   }, [sourceData, currentRd, mainTab])
 
+  // Available groups for filter dropdown
+  const availableGroups = useMemo(() => {
+    if (mainTab === 'groups') return []
+    const groups = new Set<string>()
+    sourceData.forEach((e) => {
+      if (e.group) groups.add(e.group)
+    })
+    return Array.from(groups).sort()
+  }, [sourceData, mainTab])
+
   // Filter and sort
   const displayData = mainTab === 'groups' ? groupData : sourceData
   const filteredData = useMemo(() => {
-    if (!searchTerm) return displayData
-    const term = searchTerm.toLowerCase()
-    return displayData.filter((e: any) =>
-      (e.fullname ?? e.name ?? '').toLowerCase().includes(term)
-    )
-  }, [displayData, searchTerm])
+    let result: any[] = [...displayData]
+    if (selectedGroup) {
+      result = result.filter((e) => (e.group ?? '') === selectedGroup)
+    }
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase()
+      result = result.filter((e) =>
+        (e.fullname ?? e.name ?? '').toLowerCase().includes(term)
+      )
+    }
+    return result
+  }, [displayData, searchTerm, selectedGroup])
 
   const maxScore = useMemo(() => {
     if (mainTab === 'groups' || filteredData.length === 0) return 0
@@ -347,7 +364,7 @@ export function DuoLeaderboard() {
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setMainTab(tab.id as MainTab)}
+                onClick={() => { setMainTab(tab.id as MainTab); setSelectedGroup('') }}
                 className={`flex items-center gap-2 px-5 py-2.5 font-bold text-sm transition-all border-2 ${
                   mainTab === tab.id
                     ? 'bg-slate-900 text-white border-slate-900'
@@ -425,24 +442,38 @@ export function DuoLeaderboard() {
               </div>
             </div>
 
-            {/* Search - RECTANGULAR */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <input
-                type="text"
-                placeholder="Search players..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-10 py-2.5 border-2 border-slate-300 text-sm font-semibold text-slate-700 w-full sm:w-56 outline-none focus:border-orange-500 transition-colors bg-white"
-              />
-              {searchTerm && (
-                <button
-                  onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            {/* Group filter + Search */}
+            <div className="flex items-center gap-2">
+              {availableGroups.length > 0 && (
+                <select
+                  value={selectedGroup}
+                  onChange={(e) => setSelectedGroup(e.target.value)}
+                  className="py-2.5 px-3 border-2 border-slate-300 text-sm font-semibold text-slate-700 bg-white outline-none focus:border-orange-500"
                 >
-                  <X size={14} />
-                </button>
+                  <option value="">All Groups</option>
+                  {availableGroups.map((g) => (
+                    <option key={g} value={g}>Group {g}</option>
+                  ))}
+                </select>
               )}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                <input
+                  type="text"
+                  placeholder="Search players..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 pr-10 py-2.5 border-2 border-slate-300 text-sm font-semibold text-slate-700 w-full sm:w-56 outline-none focus:border-orange-500 transition-colors bg-white"
+                />
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
