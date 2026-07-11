@@ -211,7 +211,7 @@ function GroupRow({
   entry,
   rank,
 }: {
-  entry: { name: string; score: number }
+  entry: { name: string; score: number; count: number }
   rank: number
 }) {
   return (
@@ -227,6 +227,7 @@ function GroupRow({
       <RankBadge rank={rank} />
       <div className="px-3 sm:px-4">
         <p className="font-bold text-slate-800">Group {entry.name}</p>
+        <p className="text-xs text-slate-400">{entry.count} members</p>
       </div>
       <div className="px-2 text-right">
         <span className="font-black text-slate-700">
@@ -285,14 +286,18 @@ export function DuoLeaderboard() {
   const groupData = useMemo(() => {
     if (mainTab !== 'groups') return []
 
-    const groupMap = new Map<string, number>()
+    const groupMap = new Map<string, { score: number; count: number }>()
     sourceData.forEach((entry) => {
       const g = entry.group || 'Unassigned'
-      groupMap.set(g, (groupMap.get(g) || 0) + Number((entry as Record<string, unknown>)[currentRd]))
+      const existing = groupMap.get(g) ?? { score: 0, count: 0 }
+      groupMap.set(g, {
+        score: existing.score + Number((entry as Record<string, unknown>)[currentRd]),
+        count: existing.count + 1,
+      })
     })
 
     return Array.from(groupMap.entries())
-      .map(([name, score]) => ({ name, score }))
+      .map(([name, { score, count }]) => ({ name, score, count }))
       .sort((a, b) => b.score - a.score)
   }, [sourceData, currentRd, mainTab])
 
