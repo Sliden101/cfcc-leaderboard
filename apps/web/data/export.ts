@@ -1,14 +1,10 @@
 #!/usr/bin/env bun
 import { Database } from 'bun:sqlite'
-import { writeFileSync, mkdirSync } from 'fs'
+import { writeFileSync } from 'fs'
 import path from 'path'
 
-const DB_PATH = path.join(import.meta.dir, '..', 'sqlite.db')
-const DATA_DIR = path.join(import.meta.dir, '..', 'apps', 'web', 'data')
-
-mkdirSync(DATA_DIR, { recursive: true })
-
-const db = new Database(DB_PATH)
+const DATA_DIR = import.meta.dir
+const db = new Database(path.join(DATA_DIR, 'sqlite.db'))
 
 const rounds = ['rd1', 'rd2', 'rd3', 'physical', 'total'] as const
 
@@ -17,15 +13,11 @@ for (const round of rounds) {
 
   if (round === 'total') {
     rows = db
-      .query(
-        'SELECT userId, fullname, "group", total FROM leaderboard ORDER BY total DESC'
-      )
+      .query('SELECT userId, fullname, "group", total FROM leaderboard ORDER BY total DESC')
       .all()
   } else {
     rows = db
-      .query(
-        `SELECT userId, fullname, "group", ${round} FROM leaderboard ORDER BY ${round} DESC`
-      )
+      .query(`SELECT userId, fullname, "group", ${round} FROM leaderboard ORDER BY ${round} DESC`)
       .all()
   }
 

@@ -4,7 +4,7 @@
     "private": true,
     "scripts": {
         "dev": "next dev --turbopack",
-        "data:export": "bun ../../scripts/export-leaderboard.ts",
+        "data:export": "bun data/export.ts",
         "build": "bun run data:export && next build",
         "start": "next start",
         "lint": "next lint",
