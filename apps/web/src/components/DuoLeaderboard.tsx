@@ -498,14 +498,14 @@ export function DuoLeaderboard() {
             <AnimatePresence mode="popLayout">
               {filteredData.length > 0 ? (
                 filteredData.map((entry: any, i) => {
-                  const rank = i + 1
+                  const globalRank = sourceData.findIndex((e: any) => e.userId === entry.userId) + 1
                   return mainTab === 'groups' ? (
-                    <GroupRow key={entry.name} entry={entry} rank={rank} />
+                    <GroupRow key={entry.name} entry={entry} rank={i + 1} />
                   ) : (
                     <LeaderboardRow
                       key={entry.userId}
                       entry={entry}
-                      rank={rank}
+                      rank={globalRank}
                       rd={currentRd}
                       maxScore={maxScore}
                     />
